@@ -25,4 +25,16 @@ public class DonateTextFallbacksTests
         Assert.True(DonateTextFallbacks.Get("DonateCryptoRiskContinue", language).Length <= 64);
         Assert.True(DonateTextFallbacks.Get("DonateCryptoRiskIgnore", language).Length <= 64);
     }
+
+    [Theory]
+    [InlineData(Language.English)]
+    [InlineData(Language.Russian)]
+    [InlineData(Language.Greek)]
+    public void Unknown_message_contains_developer_channel_and_chat_links(Language language)
+    {
+        var text = DonateTextFallbacks.Get("UnknownMessage", language);
+        Assert.Contains("t.me/KolganovIvan", text);
+        Assert.Contains("t.me/datagateapp", text);
+        Assert.Contains("t.me/DataGateChat", text);
+    }
 }
