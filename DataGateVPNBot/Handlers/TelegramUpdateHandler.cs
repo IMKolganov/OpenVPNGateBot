@@ -103,12 +103,13 @@ public partial class TelegramUpdateHandler(
             return;
         await LogIncomingMessage(msg, cancellationToken);
 
-        Message sentMessage = await ProcessingMessage(msg, messageText, cancellationToken);
-        _logger.LogInformation("Message sent with id: {SentMessageId}", sentMessage.Id);
+        var sentMessage = await ProcessingMessage(msg, messageText, cancellationToken);
+        if (sentMessage is not null)
+            _logger.LogInformation("Message sent with id: {SentMessageId}", sentMessage.Id);
     }
     #endregion
 
-    private async Task<Message> ProcessingMessage(Message msg, string messageText, CancellationToken cancellationToken)
+    private async Task<Message?> ProcessingMessage(Message msg, string messageText, CancellationToken cancellationToken)
     {
         var isPrivate = msg.Chat.Type == ChatType.Private;
 
@@ -167,6 +168,10 @@ public partial class TelegramUpdateHandler(
                 cancellationToken: cancellationToken);
         }
 
+        // In group chats react to slash-commands only, so regular conversation is not interrupted.
+        if (!isPrivate && !messageText.StartsWith('/'))
+            return null;
+
         return await (command switch
         {
             BotCommands.CommandStart => Start(msg, argument, cancellationToken),
@@ -206,8 +211,19 @@ public partial class TelegramUpdateHandler(
             BotCommands.CommandRemindChannelSubscribe => AdminRemindChannelSubscribeAsync(msg, argument, cancellationToken),
             BotCommands.CommandRemindChannelEmail => AdminRemindChannelEmailAsync(msg, argument, cancellationToken),
 
-            _ => Usage(msg, cancellationToken)
+            _ => UnknownMessage(msg, cancellationToken)
         });
+    }
+
+    /// <summary>Fallback for text the bot does not understand: point to the developer, project channel and chat.</summary>
+    private async Task<Message> UnknownMessage(Message msg, CancellationToken cancellationToken)
+    {
+        return await _botClient.SendMessage(
+            msg.Chat,
+            await GetDonateTextAsync("UnknownMessage", msg.From!.Id, cancellationToken),
+            linkPreviewOptions: new LinkPreviewOptions { IsDisabled = true },
+            replyMarkup: new ReplyKeyboardRemove(),
+            cancellationToken: cancellationToken);
     }
 
     private async Task<Message> Usage(Message msg, CancellationToken cancellationToken)
