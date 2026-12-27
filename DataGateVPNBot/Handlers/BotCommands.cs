@@ -51,6 +51,12 @@ public static class BotCommands
     /// <summary>Admin only: email a channel-subscribe reminder to a dashboard userId.</summary>
     public const string CommandRemindChannelEmail = "/remind_channel_email";
 
+    /// <summary>Admin only: publish an announcement shown to everyone in the client apps.</summary>
+    public const string CommandAnnounce = "/announce";
+
+    /// <summary>Admin only: withdraw a published announcement by id.</summary>
+    public const string CommandAnnounceDelete = "/announce_delete";
+
     /// <summary>
     /// Argument for remind commands / digest keyboard: send to every actionable digest candidate
     /// for that channel (not a user id).
