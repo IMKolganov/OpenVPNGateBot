@@ -78,7 +78,9 @@ public class HttpRequestService(
     {
         logger.LogInformation("Sending DELETE request to {Url}", url);
         var client = CreateClient(token);
-        return await SendRequestAsync<bool>(() => client.DeleteAsync(url, cancellationToken), url, cancellationToken);
+        using var response = await SendRequestAsync<HttpResponseMessage>(
+            () => client.DeleteAsync(url, cancellationToken), url, cancellationToken);
+        return response?.IsSuccessStatusCode == true;
     }
 
     public async Task<Stream> GetStreamAsync(string url, string? token = null,

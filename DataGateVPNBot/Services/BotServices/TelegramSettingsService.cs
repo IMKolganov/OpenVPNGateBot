@@ -140,6 +140,26 @@ public class TelegramSettingsService(
     [
         new()
         {
+            Command = BotCommands.CommandAnnounce,
+            Descriptions = new()
+            {
+                ["en"] = "Admin: publish an announcement to the apps",
+                ["ru"] = "Админ: выпустить уведомление в приложениях",
+                ["el"] = "Διαχειριστής: δημοσίευση ανακοίνωσης στις εφαρμογές"
+            }
+        },
+        new()
+        {
+            Command = BotCommands.CommandAnnounceDelete,
+            Descriptions = new()
+            {
+                ["en"] = "Admin: withdraw — /announce_delete <id>",
+                ["ru"] = "Админ: отозвать — /announce_delete <id>",
+                ["el"] = "Διαχειριστής: απόσυρση — /announce_delete <id>"
+            }
+        },
+        new()
+        {
             Command = BotCommands.CommandRefreshProfilePhotos,
             Descriptions = new()
             {

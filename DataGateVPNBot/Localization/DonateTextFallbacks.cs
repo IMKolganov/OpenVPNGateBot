@@ -83,6 +83,22 @@ public static class DonateTextFallbacks
             ("DonateCryptoRiskIgnore", "el") => "Αγνόηση αυτής της μεθόδου",
             ("DonateCryptoRiskIgnore", _) => "Ignore this method",
 
+            ("UnknownMessage", "ru") =>
+                "Простите, я не понял вашего вопроса. Пожалуйста, спросите лично разработчика:\n" +
+                "👤 https://t.me/KolganovIvan\n\n" +
+                "📢 Канал проекта: https://t.me/datagateapp\n" +
+                "💬 Чат проекта: https://t.me/DataGateChat",
+            ("UnknownMessage", "el") =>
+                "Συγγνώμη, δεν κατάλαβα την ερώτησή σας. Παρακαλώ ρωτήστε απευθείας τον προγραμματιστή:\n" +
+                "👤 https://t.me/KolganovIvan\n\n" +
+                "📢 Κανάλι του έργου: https://t.me/datagateapp\n" +
+                "💬 Συζήτηση του έργου: https://t.me/DataGateChat",
+            ("UnknownMessage", _) =>
+                "Sorry, I didn't understand your question. Please ask the developer in person:\n" +
+                "👤 https://t.me/KolganovIvan\n\n" +
+                "📢 Project channel: https://t.me/datagateapp\n" +
+                "💬 Project chat: https://t.me/DataGateChat",
+
             _ => key
         };
     }

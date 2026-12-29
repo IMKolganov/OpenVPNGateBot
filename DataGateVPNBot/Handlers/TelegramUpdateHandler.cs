@@ -103,16 +103,18 @@ public partial class TelegramUpdateHandler(
             return;
         await LogIncomingMessage(msg, cancellationToken);
 
-        Message sentMessage = await ProcessingMessage(msg, messageText, cancellationToken);
-        _logger.LogInformation("Message sent with id: {SentMessageId}", sentMessage.Id);
+        var sentMessage = await ProcessingMessage(msg, messageText, cancellationToken);
+        if (sentMessage is not null)
+            _logger.LogInformation("Message sent with id: {SentMessageId}", sentMessage.Id);
     }
     #endregion
 
-    private async Task<Message> ProcessingMessage(Message msg, string messageText, CancellationToken cancellationToken)
+    private async Task<Message?> ProcessingMessage(Message msg, string messageText, CancellationToken cancellationToken)
     {
         var isPrivate = msg.Chat.Type == ChatType.Private;
 
-        var commandParts = messageText.Split(' ', 2);
+        // A command may be followed by a line break instead of a space (multi-line /announce).
+        var commandParts = messageText.Split([' ', '\n'], 2);
         var rawCommand = commandParts[0].ToLower();
         var command = rawCommand.Split('@')[0]; // remove @BotUsername
         var argument = commandParts.Length > 1 ? commandParts[1] : null;
@@ -155,6 +157,8 @@ public partial class TelegramUpdateHandler(
             BotCommands.CommandUnsubscribedVpnUsers,
             BotCommands.CommandRemindChannelSubscribe,
             BotCommands.CommandRemindChannelEmail,
+            BotCommands.CommandAnnounce,
+            BotCommands.CommandAnnounceDelete,
             BotCommands.CommandDonate
         };
 
@@ -166,6 +170,15 @@ public partial class TelegramUpdateHandler(
                 text: $"Command {command} is not allowed in group chats.", 
                 cancellationToken: cancellationToken);
         }
+
+        // In group chats react to slash-commands only, so regular conversation is not interrupted.
+        if (!isPrivate && !messageText.StartsWith('/'))
+            return null;
+
+        if (command == BotCommands.CommandAnnounce)
+            return await AdminAnnounceAsync(msg, argument, cancellationToken);
+        if (command == BotCommands.CommandAnnounceDelete)
+            return await AdminDeleteAnnouncementAsync(msg, argument, cancellationToken);
 
         return await (command switch
         {
@@ -206,8 +219,19 @@ public partial class TelegramUpdateHandler(
             BotCommands.CommandRemindChannelSubscribe => AdminRemindChannelSubscribeAsync(msg, argument, cancellationToken),
             BotCommands.CommandRemindChannelEmail => AdminRemindChannelEmailAsync(msg, argument, cancellationToken),
 
-            _ => Usage(msg, cancellationToken)
+            _ => UnknownMessage(msg, cancellationToken)
         });
+    }
+
+    /// <summary>Fallback for text the bot does not understand: point to the developer, project channel and chat.</summary>
+    private async Task<Message> UnknownMessage(Message msg, CancellationToken cancellationToken)
+    {
+        return await _botClient.SendMessage(
+            msg.Chat,
+            await GetDonateTextAsync("UnknownMessage", msg.From!.Id, cancellationToken),
+            linkPreviewOptions: new LinkPreviewOptions { IsDisabled = true },
+            replyMarkup: new ReplyKeyboardRemove(),
+            cancellationToken: cancellationToken);
     }
 
     private async Task<Message> Usage(Message msg, CancellationToken cancellationToken)
